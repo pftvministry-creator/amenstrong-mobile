@@ -1,0 +1,42 @@
+workflows:
+  android-release:
+    name: Android Release Build
+    instance_type: mac_mini_m1
+    max_build_duration: 120
+    environment:
+      vars:
+        JAVA_OPTS: "-Xmx3g"
+        GRADLE_OPTS: "-Xmx3g"
+      node: latest
+      xcode: latest
+    triggering:
+      events:
+        - push
+        - tag
+      branch:
+        include:
+          - main
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm install
+      - name: Build Android APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+    artifacts:
+      - android/app/build/outputs/apk/release/*.apk
+    publishing:
+      email:
+        recipients:
+          - $CODEMAGIC_EMAIL
+        notify:
+          success: true
+          failure: true
+      slack:
+        channel: '#builds'
+        notify_on_build_start: true
+        notify:
+          success: true
+          failure: true
